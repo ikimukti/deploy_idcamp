@@ -1,28 +1,45 @@
 # Bike Sharing Data Analysis Dashboard 🚴‍♂️
 
-## Deskripsi
-
-Dashboard ini dibuat untuk melakukan analisis data terkait sharing sepeda. Dashboard ini memungkinkan Anda untuk menjawab dua pertanyaan bisnis utama:
+Dashboard Streamlit untuk analisis data bike-sharing, menjawab dua pertanyaan
+bisnis utama:
 
 1. Bagaimana pola sewa sepeda berubah berdasarkan musim?
 2. Bagaimana pengaruh suhu (temperature) terhadap jumlah sewa sepeda?
 
-Dashboard ini menggunakan data dari file "main_data.csv" yang telah disiapkan. Anda dapat menjalankan dashboard ini secara lokal dengan mengikuti langkah-langkah di bawah ini.
+## Status
 
-## Setup Lingkungan
+Proyek analisis/pembelajaran (dibuat 2023). Dashboard dan notebook ada di repo
+ini; tidak ada URL deployment publik yang tercatat di repo.
 
-Sebelum Anda menjalankan dashboard, pastikan Anda memiliki lingkungan yang sesuai dengan paket-paket yang diperlukan. Anda dapat membuat lingkungan virtual dengan Python 3.9 dan menginstal paket-paket yang diperlukan menggunakan `pip` sebagai berikut:
+## Struktur
+
+- `dashboard/dashboard.py` — aplikasi Streamlit.
+- `dashboard/main_data.csv` — data turunan gabungan data per jam dan harian
+  yang dibaca dashboard (17.379 baris).
+- `notebook.ipynb` — notebook analisis.
+- `data/day.csv`, `data/hour.csv` — dataset sumber (731 baris harian,
+  17.379 baris per jam).
+- `data/Readme.txt` — keterangan dan atribusi dataset.
+
+## Menjalankan dashboard
+
+Dari root repo:
 
 ```bash
-conda create --name bike-sharing python=3.9
-conda activate bike-sharing
-pip install pandas matplotlib seaborn streamlit
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run dashboard/dashboard.py
 ```
 
-## Menjalankan Dashboard
+## Data dan atribusi
 
-Setelah Anda memiliki lingkungan yang sesuai, Anda dapat menjalankan dashboard dengan perintah berikut:
+Dataset adalah data publik Capital Bikeshare (Washington D.C., 2011-2012)
+yang diagregasi per jam dan per hari, disiapkan oleh Hadi Fanaee-T (LIAAD,
+University of Porto). Pemakaian dataset dalam publikasi wajib menyitasi
+publikasi yang tercantum di `data/Readme.txt`.
 
-```bash
-streamlit run dashboard.py
-```
+## Lisensi
+
+Kode di repo ini berlisensi MIT (lihat `LICENSE`). Dataset mengikuti ketentuan
+atribusi/sitasi di `data/Readme.txt`.

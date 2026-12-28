@@ -1,6 +1,6 @@
 steps:
-  - name: smoke
-    image: alpine:3.20
+  - name: test
+    image: python:3.11-slim
     commands:
-      - echo "local CI smoke ok"
-      - ls -la
+      - python -m py_compile dashboard/dashboard.py
+      - python -m unittest discover -s tests -v
