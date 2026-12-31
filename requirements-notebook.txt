@@ -1,0 +1,5 @@
+# Kebutuhan notebook.ipynb (issue #17): stack dashboard yang sama plus
+# plotly, yang hanya dipakai notebook (dashboard tidak mengimpornya).
+# Pin persis sama dengan stack teruji Python 3.14 (issue #19).
+-r requirements.txt
+plotly==7.3.0

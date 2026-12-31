@@ -44,6 +44,15 @@ pip install -r requirements.txt
 streamlit run dashboard/dashboard.py
 ```
 
+## Menjalankan notebook
+
+Notebook memakai plotly yang tidak dibutuhkan dashboard, jadi kebutuhan
+notebook terpisah (stack dashboard + plotly):
+
+```bash
+pip install -r requirements-notebook.txt
+```
+
 ## Data dan atribusi
 
 Dataset adalah data publik Capital Bikeshare (Washington D.C., 2011-2012)

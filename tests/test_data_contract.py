@@ -38,8 +38,14 @@ class DataContractTest(unittest.TestCase):
         ]
         for pkg in ("pandas", "matplotlib", "seaborn", "streamlit"):
             self.assertIn(pkg, reqs)
-        self.assertNotIn("plotly.express", reqs)
-        self.assertNotIn("plotly.graph_objects", reqs)
+        # plotly hanya kebutuhan notebook (issue #17), bukan dashboard
+        self.assertNotIn("plotly", reqs)
+        nb_reqs = [
+            line.strip().lower().split(">")[0].split("<")[0].split("=")[0].strip()
+            for line in (ROOT / "requirements-notebook.txt").read_text().splitlines()
+            if line.strip() and not line.strip().startswith(("#", "-r"))
+        ]
+        self.assertIn("plotly", nb_reqs)
 
 class DataValueInvariantTest(unittest.TestCase):
     def rows(self, rel):

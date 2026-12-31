@@ -1,8 +1,9 @@
-# Pin persis stack teruji (keputusan Megan 2026-12-31, issue #19):
+# Pin persis stack dashboard teruji (keputusan Megan 2026-12-31, issue #19):
 # instalasi bersih Python 3.14 + unittest + smoke Streamlit lolos.
-# Transitif terpin di requirements.lock.txt.
+# Hanya dependensi dashboard; kebutuhan notebook di requirements-notebook.txt
+# (pisah atas keputusan Megan 2027-01-01, issue #17). Transitif dashboard
+# terpin di requirements.lock.txt.
 pandas==3.1.2
 matplotlib==3.11.2
 seaborn==0.13.2
-plotly==7.3.0
 streamlit==1.69.0
