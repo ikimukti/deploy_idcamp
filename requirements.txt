@@ -1,5 +1,5 @@
 # Pin persis stack teruji (keputusan Megan 2026-12-31, issue #19):
-# instalasi bersih Python 3.11 + unittest + smoke Streamlit lolos.
+# instalasi bersih Python 3.14 + unittest + smoke Streamlit lolos.
 # Transitif terpin di requirements.lock.txt.
 pandas==3.1.2
 matplotlib==3.11.2

@@ -35,7 +35,7 @@ ini; tidak ada URL deployment publik yang tercatat di repo.
 
 ## Menjalankan dashboard
 
-Dari root repo:
+Dari root repo (Python 3.14, stack terpin di `requirements.txt`):
 
 ```bash
 python -m venv .venv

@@ -1,6 +1,6 @@
 steps:
   - name: test
-    image: python:3.11-slim
+    image: python:3.14-slim
     commands:
       - python -m py_compile dashboard/dashboard.py
       - python -m unittest discover -s tests -v
