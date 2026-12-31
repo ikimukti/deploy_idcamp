@@ -6,3 +6,9 @@ venv/
 .streamlit/secrets.toml
 .env
 .DS_Store
+.env.*
+!.env.example
+*.log
+.coverage
+htmlcov/
+.pytest_cache/

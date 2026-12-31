@@ -21,6 +21,18 @@ ini; tidak ada URL deployment publik yang tercatat di repo.
   17.379 baris per jam).
 - `data/Readme.txt` — keterangan dan atribusi dataset.
 
+## Kamus data singkat
+
+- Kolom sufiks `_hourly` di `dashboard/main_data.csv` berasal dari
+  `data/hour.csv` (per jam); sufiks `_daily` dari `data/day.csv` (per hari,
+  nilainya berulang untuk tiap jam pada tanggal yang sama). Dashboard hanya
+  memakai kolom `_hourly`: `season_hourly`, `temp_hourly`, `cnt_hourly`.
+- `season`: 1=Spring, 2=Summer, 3=Fall, 4=Winter. Catatan: `data/Readme.txt`
+  baris 67 menulis "1:springer" — itu typo dokumen upstream, maksudnya Spring;
+  file upstream tidak diubah agar asal-usul dataset jelas.
+- `temp` ternormalisasi (nilai asli dibagi 41, `data/Readme.txt` baris 79);
+  dashboard menampilkannya kembali dalam °C.
+
 ## Menjalankan dashboard
 
 Dari root repo:

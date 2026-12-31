@@ -1,4 +1,5 @@
 import csv
+import datetime
 import pathlib
 import unittest
 
@@ -39,6 +40,32 @@ class DataContractTest(unittest.TestCase):
             self.assertIn(pkg, reqs)
         self.assertNotIn("plotly.express", reqs)
         self.assertNotIn("plotly.graph_objects", reqs)
+
+class DataValueInvariantTest(unittest.TestCase):
+    def rows(self, rel):
+        with open(ROOT / rel, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    def test_hourly_values(self):
+        rows = self.rows("data/hour.csv")
+        self.assertEqual(len({r["instant"] for r in rows}), len(rows))
+        for r in rows:
+            self.assertIn(r["season"], {"1", "2", "3", "4"})
+            self.assertTrue(0 <= float(r["temp"]) <= 1)
+            self.assertEqual(int(r["cnt"]), int(r["casual"]) + int(r["registered"]))
+            d = datetime.date.fromisoformat(r["dteday"])
+            self.assertTrue(datetime.date(2011, 1, 1) <= d <= datetime.date(2012, 12, 31))
+
+    def test_main_data_values(self):
+        rows = self.rows("dashboard/main_data.csv")
+        for r in rows:
+            self.assertIn(r["season_hourly"], {"1", "2", "3", "4"})
+            self.assertTrue(0 <= float(r["temp_hourly"]) <= 1)
+            self.assertEqual(
+                int(r["cnt_hourly"]),
+                int(r["casual_hourly"]) + int(r["registered_hourly"]),
+            )
+            self.assertNotEqual(r["cnt_hourly"], "")
 
 
 if __name__ == "__main__":

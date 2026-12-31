@@ -5,34 +5,70 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+st.set_page_config(page_title="Bike Sharing Dashboard", page_icon="🚴‍♂️")
+
 DATA_PATH = Path(__file__).resolve().parent / "main_data.csv"
 SEASON_LABELS = {1: "Spring", 2: "Summer", 3: "Fall", 4: "Winter"}
+# temp ternormalisasi: nilai asli dibagi 41 (data/Readme.txt baris 79)
+TEMP_NORMALIZATION_SCALE = 41
+REQUIRED_COLUMNS = ("season_hourly", "cnt_hourly", "temp_hourly")
 
 
 @st.cache_data
 def load_data():
     data = pd.read_csv(DATA_PATH)
+    missing = [c for c in REQUIRED_COLUMNS if c not in data.columns]
+    if missing:
+        raise ValueError(
+            "Kolom wajib tidak ditemukan di main_data.csv: "
+            + ", ".join(missing)
+            + ". Kolom yang ada: " + ", ".join(map(str, data.columns))
+        )
+    invalid_season = int((~data["season_hourly"].isin(SEASON_LABELS)).sum())
+    invalid_temp = int(
+        (data["temp_hourly"].isna() | (data["temp_hourly"] < 0) | (data["temp_hourly"] > 1)).sum()
+    )
+    invalid_cnt = int((data["cnt_hourly"].isna() | (data["cnt_hourly"] < 0)).sum())
+    if invalid_season or invalid_temp or invalid_cnt:
+        raise ValueError(
+            "Data tidak valid di main_data.csv: "
+            f"season_hourly di luar 1-4 sebanyak {invalid_season} baris, "
+            f"temp_hourly kosong/di luar 0-1 sebanyak {invalid_temp} baris, "
+            f"cnt_hourly kosong/negatif sebanyak {invalid_cnt} baris. "
+            "Baris tidak dibuang diam-diam; perbaiki datanya dulu."
+        )
     data["season_label"] = data["season_hourly"].map(SEASON_LABELS)
-    # temp ternormalisasi: nilai asli dibagi 41 (lihat data/Readme.txt)
-    data["temp_celsius"] = data["temp_hourly"] * 41
+    data["temp_celsius"] = data["temp_hourly"] * TEMP_NORMALIZATION_SCALE
     return data
 
 
-main_data = load_data()
+try:
+    main_data = load_data()
+except FileNotFoundError:
+    st.error("File data dashboard/main_data.csv tidak ditemukan. Dashboard tidak bisa ditampilkan.")
+    st.stop()
+except ValueError as exc:
+    st.error(str(exc))
+    st.stop()
 
-# Set the page title and description
-st.set_page_config(page_title="Bike Sharing Dashboard", page_icon="🚴‍♂️")
 st.title("Bike Sharing Data Analysis")
+st.caption(
+    "Data publik Capital Bikeshare (Washington D.C., 2011-2012), agregat per jam "
+    f"({len(main_data):,} baris), disiapkan oleh Hadi Fanaee-T (LIAAD, University of Porto). "
+    "Atribusi dan kewajiban sitasi: data/Readme.txt di repo."
+)
 
-# Sidebar for user inputs
+QUESTIONS = {
+    "Pertanyaan 1: pola sewa per musim": "Pertanyaan 1",
+    "Pertanyaan 2: pengaruh suhu terhadap sewa": "Pertanyaan 2",
+}
 st.sidebar.header("User Inputs")
-selected_question = st.sidebar.selectbox("Pilih Pertanyaan Bisnis:", ["Pertanyaan 1", "Pertanyaan 2"])
+selected_label = st.sidebar.selectbox("Pilih Pertanyaan Bisnis:", list(QUESTIONS))
+selected_question = QUESTIONS[selected_label]
 
-# Define functions for data visualization based on user selection
+
 def plot_seasonal_pattern():
     st.subheader("Pertanyaan 1: Bagaimana pola sewa sepeda berubah berdasarkan musim?")
-    
-    # Visualisasi jumlah sewa sepeda per musim
     fig, ax = plt.subplots(figsize=(10, 6))
     sns.boxplot(x='season_label', y='cnt_hourly', data=main_data, order=list(SEASON_LABELS.values()), ax=ax)
     ax.set_title('Distribusi Jumlah Sewa Sepeda per Musim')
@@ -41,10 +77,9 @@ def plot_seasonal_pattern():
     st.pyplot(fig)
     plt.close(fig)
 
+
 def plot_temperature_effect():
     st.subheader("Pertanyaan 2: Bagaimana pengaruh suhu (temperature) terhadap jumlah sewa sepeda?")
-    
-    # Visualisasi pengaruh suhu terhadap jumlah sewa sepeda
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.scatter(main_data['temp_celsius'], main_data['cnt_hourly'], alpha=0.5, s=4)
     ax.set_title('Pengaruh Suhu terhadap Jumlah Sewa Sepeda')
@@ -52,8 +87,9 @@ def plot_temperature_effect():
     ax.set_ylabel('Jumlah Sewa Sepeda per Jam')
     st.pyplot(fig)
     plt.close(fig)
+    st.caption(f"Scatter menampilkan seluruh {len(main_data):,} titik per jam tanpa agregasi.")
 
-# Based on user selection, call the appropriate function
+
 if selected_question == "Pertanyaan 1":
     plot_seasonal_pattern()
 elif selected_question == "Pertanyaan 2":
