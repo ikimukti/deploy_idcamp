@@ -1,8 +1,8 @@
-# Batas versi aman (audit dependensi 138/196, issue #19): lantai menutup CVE
-# Streamlit lama, langit-langit menahan lompat major diam-diam. Pin persis +
-# lockfile menunggu bukti install bersih (issue #3).
-pandas>=2.2,<4
-matplotlib>=3.8,<4
-seaborn>=0.13.2,<0.14
-plotly>=6,<8
-streamlit>=1.54,<2
+# Pin persis stack teruji (keputusan Megan 2026-12-31, issue #19):
+# instalasi bersih Python 3.11 + unittest + smoke Streamlit lolos.
+# Transitif terpin di requirements.lock.txt.
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==7.3.0
+streamlit==1.69.0

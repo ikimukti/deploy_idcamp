@@ -7,9 +7,9 @@ analisisnya. Baca README.md dulu untuk tujuan, struktur, dan cara menjalankan.
 
 - Jalankan dashboard dari root repo: `streamlit run dashboard/dashboard.py`.
 - Dependensi ada di `requirements.txt` (pandas, matplotlib, seaborn, plotly,
-  streamlit) dengan batas versi aman sejak audit dependensi 2026-12-31
-  (issue #19). Belum pin persis/lockfile; jangan mengklaim reproduksibel
-  sebelum ada lockfile/pin yang teruji.
+  streamlit), terpin persis ke stack teruji Python 3.11 sejak 2026-12-31
+  (issue #19); transitif terpin di `requirements.lock.txt`. Perbarui pin
+  hanya sesudah instalasi bersih + test + smoke dashboard lolos.
 - `data/day.csv` dan `data/hour.csv` adalah dataset publik Capital Bikeshare
   2011-2012; atribusi dan kewajiban sitasi ada di `data/Readme.txt`. Jangan
   menghapus atribusi itu.
