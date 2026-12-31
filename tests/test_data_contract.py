@@ -32,9 +32,9 @@ class DataContractTest(unittest.TestCase):
 
     def test_requirements_cover_dashboard_imports(self):
         reqs = [
-            line.strip().lower()
+            line.strip().lower().split(">")[0].split("<")[0].split("=")[0].strip()
             for line in (ROOT / "requirements.txt").read_text().splitlines()
-            if line.strip()
+            if line.strip() and not line.strip().startswith("#")
         ]
         for pkg in ("pandas", "matplotlib", "seaborn", "streamlit"):
             self.assertIn(pkg, reqs)
