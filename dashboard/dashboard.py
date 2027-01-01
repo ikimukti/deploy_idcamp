@@ -5,10 +5,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-st.set_page_config(page_title="Bike Sharing Dashboard", page_icon="🚴‍♂️")
+st.set_page_config(page_title="Dasbor Berbagi Sepeda", page_icon="🚴‍♂️")
 
 DATA_PATH = Path(__file__).resolve().parent / "main_data.csv"
-SEASON_LABELS = {1: "Spring", 2: "Summer", 3: "Fall", 4: "Winter"}
+SEASON_LABELS = {1: "Musim Semi", 2: "Musim Panas", 3: "Musim Gugur", 4: "Musim Dingin"}
 # temp ternormalisasi: nilai asli dibagi 41 (data/Readme.txt baris 79)
 TEMP_NORMALIZATION_SCALE = 41
 REQUIRED_COLUMNS = ("season_hourly", "cnt_hourly", "temp_hourly")
@@ -51,7 +51,7 @@ except ValueError as exc:
     st.error(str(exc))
     st.stop()
 
-st.title("Bike Sharing Data Analysis")
+st.title("Analisis Data Berbagi Sepeda")
 st.caption(
     "Data publik Capital Bikeshare (Washington D.C., 2011-2012), agregat per jam "
     f"({len(main_data):,} baris), disiapkan oleh Hadi Fanaee-T (LIAAD, University of Porto). "
@@ -62,7 +62,7 @@ QUESTIONS = {
     "Pertanyaan 1: pola sewa per musim": "Pertanyaan 1",
     "Pertanyaan 2: pengaruh suhu terhadap sewa": "Pertanyaan 2",
 }
-st.sidebar.header("User Inputs")
+st.sidebar.header("Masukan Pengguna")
 selected_label = st.sidebar.selectbox("Pilih Pertanyaan Bisnis:", list(QUESTIONS))
 selected_question = QUESTIONS[selected_label]
 
@@ -79,7 +79,7 @@ def plot_seasonal_pattern():
 
 
 def plot_temperature_effect():
-    st.subheader("Pertanyaan 2: Bagaimana pengaruh suhu (temperature) terhadap jumlah sewa sepeda?")
+    st.subheader("Pertanyaan 2: Bagaimana pengaruh suhu terhadap jumlah sewa sepeda?")
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.scatter(main_data['temp_celsius'], main_data['cnt_hourly'], alpha=0.5, s=4)
     ax.set_title('Pengaruh Suhu terhadap Jumlah Sewa Sepeda')

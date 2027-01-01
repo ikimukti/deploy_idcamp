@@ -74,5 +74,35 @@ class DataValueInvariantTest(unittest.TestCase):
             self.assertNotEqual(r["cnt_hourly"], "")
 
 
+class DashboardUiTest(unittest.TestCase):
+    def test_ui_bahasa_indonesia(self):
+        src = (ROOT / "dashboard/dashboard.py").read_text(encoding="utf-8")
+        for teks in ("Dasbor Berbagi Sepeda", "Analisis Data Berbagi Sepeda",
+                     "Masukan Pengguna", "Musim Semi", "Musim Panas",
+                     "Musim Gugur", "Musim Dingin"):
+            self.assertIn(teks, src)
+        for teks in ("Bike Sharing Dashboard", "Bike Sharing Data Analysis",
+                     "User Inputs", '"Spring"', '"Summer"', '"Fall"', '"Winter"',
+                     "(temperature)"):
+            self.assertNotIn(teks, src)
+
+    def test_tidak_memakai_pillow_imagemath(self):
+        # Advisory pillow GHSA-rr9w-vmjp-9cg9 ada di ImageMath; pengecualian
+        # di AGENTS.md hanya sah selama tidak ada yang memakainya (issue #19).
+        src = (ROOT / "dashboard/dashboard.py").read_text(encoding="utf-8")
+        for teks in ("ImageMath", "from PIL", "import PIL"):
+            self.assertNotIn(teks, src)
+        import json
+        nb = json.loads((ROOT / "notebook.ipynb").read_text(encoding="utf-8"))
+        nb_src = "\n".join("".join(c.get("source", [])) for c in nb["cells"])
+        self.assertNotIn("ImageMath", nb_src)
+        self.assertNotIn("PIL", nb_src)
+
+    def test_devcontainer_tanpa_install_tanpa_pin(self):
+        dc = (ROOT / ".devcontainer/devcontainer.json").read_text(encoding="utf-8")
+        self.assertIn("pip3 install --user -r requirements.txt", dc)
+        self.assertNotIn("pip3 install --user streamlit", dc)
+
+
 if __name__ == "__main__":
     unittest.main()
