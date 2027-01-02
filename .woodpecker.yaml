@@ -1,6 +1,15 @@
+# CI Woodpecker ci.dijoki.in saja; GitHub Actions mati.
+# Image terpin digest; instalasi runtime dari lockfile dibuktikan di CI.
+when:
+  - event: [push, pull_request]
+    branch: main
+
 steps:
   - name: test
-    image: python:3.14-slim
+    image: python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
     commands:
+      - timeout 600 pip install --no-cache-dir -r requirements.lock.txt
+      - pip check
+      - python -c "import pandas, matplotlib, seaborn, streamlit; print('import runtime ok')"
       - python -m py_compile dashboard/dashboard.py
-      - python -m unittest discover -s tests -v
+      - timeout 300 python -m unittest discover -s tests -v

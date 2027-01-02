@@ -100,7 +100,7 @@ class DashboardUiTest(unittest.TestCase):
 
     def test_devcontainer_tanpa_install_tanpa_pin(self):
         dc = (ROOT / ".devcontainer/devcontainer.json").read_text(encoding="utf-8")
-        self.assertIn("pip3 install --user -r requirements.txt", dc)
+        self.assertIn("pip3 install --user -r requirements.lock.txt", dc)
         self.assertNotIn("pip3 install --user streamlit", dc)
 
 
