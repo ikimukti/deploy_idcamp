@@ -65,29 +65,66 @@ QUESTIONS = {
 st.sidebar.header("Masukan Pengguna")
 selected_label = st.sidebar.selectbox("Pilih Pertanyaan Bisnis:", list(QUESTIONS))
 selected_question = QUESTIONS[selected_label]
+musim_pilih = st.sidebar.multiselect(
+    "Filter musim:", list(SEASON_LABELS.values()), default=list(SEASON_LABELS.values())
+)
+suhu_min, suhu_max = st.sidebar.slider(
+    "Filter suhu (°C):", 0.0, 41.0, (0.0, 41.0), step=1.0
+)
+filtered = main_data[
+    main_data["season_label"].isin(musim_pilih)
+    & main_data["temp_celsius"].between(suhu_min, suhu_max)
+]
+st.caption(f"Menampilkan {len(filtered):,} dari {len(main_data):,} baris sesudah filter.")
+if filtered.empty:
+    st.warning("Tidak ada data untuk filter ini. Longgarkan filter musim/suhu.")
+    st.stop()
 
 
 def plot_seasonal_pattern():
     st.subheader("Pertanyaan 1: Bagaimana pola sewa sepeda berubah berdasarkan musim?")
     fig, ax = plt.subplots(figsize=(10, 6))
-    sns.boxplot(x='season_label', y='cnt_hourly', data=main_data, order=list(SEASON_LABELS.values()), ax=ax)
+    sns.boxplot(x='season_label', y='cnt_hourly', data=filtered, order=list(SEASON_LABELS.values()), ax=ax)
     ax.set_title('Distribusi Jumlah Sewa Sepeda per Musim')
     ax.set_xlabel('Musim')
     ax.set_ylabel('Jumlah Sewa Sepeda per Jam')
     st.pyplot(fig)
     plt.close(fig)
+    ringkas = (
+        filtered.groupby("season_label")["cnt_hourly"]
+        .agg(["count", "mean", "median", "max"])
+        .reindex([m for m in SEASON_LABELS.values() if m in musim_pilih])
+        .rename(columns={"count": "Baris (jam)", "mean": "Rata-rata sewa/jam",
+                         "median": "Median sewa/jam", "max": "Maks sewa/jam"})
+    )
+    tertinggi = ringkas["Rata-rata sewa/jam"].idxmax()
+    st.write(
+        f"**Insight:** rata-rata sewa per jam tertinggi pada musim "
+        f"{tertinggi} ({ringkas.loc[tertinggi, 'Rata-rata sewa/jam']:.1f}/jam). "
+        "Satuan per jam (cnt_hourly), bukan total harian."
+    )
+    st.dataframe(ringkas.reset_index().rename(columns={"season_label": "Musim"}), hide_index=True)
 
 
 def plot_temperature_effect():
     st.subheader("Pertanyaan 2: Bagaimana pengaruh suhu terhadap jumlah sewa sepeda?")
     fig, ax = plt.subplots(figsize=(10, 6))
-    ax.scatter(main_data['temp_celsius'], main_data['cnt_hourly'], alpha=0.5, s=4)
+    bin_suhu = filtered.assign(bin=(filtered['temp_celsius'] // 5 * 5)).groupby('bin')['cnt_hourly'].mean()
+    ax.bar(bin_suhu.index, bin_suhu.values, width=4)
+    ax.scatter(filtered['temp_celsius'], filtered['cnt_hourly'], alpha=0.15, s=4)
     ax.set_title('Pengaruh Suhu terhadap Jumlah Sewa Sepeda')
     ax.set_xlabel('Suhu (°C)')
     ax.set_ylabel('Jumlah Sewa Sepeda per Jam')
     st.pyplot(fig)
     plt.close(fig)
-    st.caption(f"Scatter menampilkan seluruh {len(main_data):,} titik per jam tanpa agregasi.")
+    korelasi = filtered["temp_celsius"].corr(filtered["cnt_hourly"])
+    st.write(
+        f"**Insight:** korelasi suhu–sewa per jam = {korelasi:.2f} "
+        f"pada {len(filtered):,} baris terfilter; batang menunjukkan rata-rata "
+        "sewa per bin suhu 5 °C, titik adalah data per jam."
+    )
+    tabel_bin = bin_suhu.rename_axis("Bin suhu bawah (°C)").rename("Rata-rata sewa/jam").reset_index()
+    st.dataframe(tabel_bin, hide_index=True)
 
 
 if selected_question == "Pertanyaan 1":
